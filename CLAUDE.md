@@ -43,7 +43,98 @@
   pessoas, clientes, lojas ou marcas (ex.: "Celular do Caixa 1", RAÇÃO GATO 1KG, FULANO).
 - **Arquivos do Windows:** `iniciar-tray.ps1`, `api.ps1` e os `.vbs` ficam 100% ASCII
   (acentos no tray como `\uXXXX`, convertidos por `L()`); preservar BOM/CRLF onde existir.
-- **Antes de entregar:** testes verdes (rodar `test/offline.test.js`, `test/estoque.test.js`
-  e `test/relatorio.test.js` separadamente se o `npm test` estourar memória).
+- **Antes de entregar:** seguir o Ciclo de verificação (seção abaixo).
 - **Pull requests:** depois de abrir o PR e com os testes verdes, **fazer o merge
   automaticamente** (pedido do dono do repositório) — não esperar aprovação manual.
+
+## Ciclo de verificação
+
+Antes de entregar qualquer tarefa:
+
+1. Rode os testes: `test/offline.test.js`, `test/estoque.test.js` e `test/relatorio.test.js`, separadamente
+   (se o `npm test` estourar memória). Rode também o lint. Este projeto não tem lint configurado, então isso
+   deve ser dito explicitamente na entrega.
+2. Releia o que mudou e compare com o pedido, ponto por ponto.
+3. Se algo falhar, corrija a causa (não só o sintoma) e volte ao passo 1.
+4. Só entregue quando tudo passar, com um resumo do que foi conferido e do que ficou pendente.
+
+Não declare sucesso sem ter executado a verificação. Se o mesmo erro se repetir, acrescente aqui a verificação que
+o teria evitado.
+
+## Agentes e modelos
+
+Use o Opus para planejar. Para tarefas pequenas e bem definidas, use os agentes `executor` (Haiku) e `revisor`
+(Haiku ou Sonnet), em paralelo quando não dependerem uns dos outros.
+
+Os agentes e a skill só funcionam se existirem como arquivos no repositório. Os conteúdos abaixo são os desses
+arquivos: `.claude/agents/executor.md`, `.claude/agents/revisor.md` e `.claude/skills/verificar/SKILL.md`.
+
+### `.claude/agents/executor.md`
+
+```
+---
+name: executor
+description: Executa uma tarefa pequena e bem definida
+model: haiku
+effort: max
+---
+
+Faça somente a tarefa pedida.
+
+Se o pedido estiver ambíguo, pare e pergunte antes de alterar qualquer coisa.
+
+Ao terminar, informe:
+- o que mudou (arquivos e trechos alterados);
+- o que falta ou não pôde ser feito, com o motivo.
+```
+
+### `.claude/agents/revisor.md`
+
+```
+---
+name: revisor
+description: Revisa o trabalho feito por outros agentes, apenas lendo e apontando problemas
+model: haiku
+effort: max
+tools: Read, Grep, Glob
+---
+
+Você é um revisor somente leitura. Não edite, crie nem apague arquivos.
+
+Ao revisar:
+1. Compare o resultado com o pedido original, ponto por ponto.
+2. Procure bugs, casos de borda sem tratamento, erros de sintaxe e testes faltando.
+3. Para cada problema, informe o caminho do arquivo, a linha e a gravidade (crítico, importante ou menor).
+
+Se não houver problemas, diga isso explicitamente e liste o que foi conferido.
+```
+
+### `.claude/skills/verificar/SKILL.md`
+
+```
+---
+name: verificar
+description: Ciclo de verificação obrigatório antes de entregar qualquer tarefa
+---
+
+# Verificar antes de entregar
+
+Use esta skill antes de dar qualquer tarefa por concluída.
+
+## Passos
+
+1. Rode os testes do projeto. Se não houver testes, diga isso explicitamente.
+2. Rode o lint ou o formatador do projeto. Se não houver, diga isso explicitamente.
+3. Releia cada arquivo alterado e compare com o pedido original, ponto por ponto.
+4. Se algo falhar, corrija a causa (não só o sintoma) e volte ao passo 1.
+5. Só entregue quando tudo passar. Inclua um resumo do que foi conferido e do que ficou pendente.
+
+## Checagens extras
+
+- Procure erros de sintaxe, variáveis não definidas, caminhos errados e casos de borda (vazio, nulo, zero, valor muito grande).
+- Não declare sucesso sem ter executado a verificação.
+
+## Manutenção
+
+Se um mesmo erro se repetir, atualize esta skill com a verificação que teria evitado o erro.
+```
