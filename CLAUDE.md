@@ -66,8 +66,9 @@ o teria evitado.
 Use o Opus para planejar. Para tarefas pequenas e bem definidas, use os agentes `executor` (Haiku) e `revisor`
 (Haiku ou Sonnet), em paralelo quando não dependerem uns dos outros.
 
-Os agentes e a skill só funcionam se existirem como arquivos no repositório. Os conteúdos abaixo são os desses
-arquivos: `.claude/agents/executor.md`, `.claude/agents/revisor.md` e `.claude/skills/verificar/SKILL.md`.
+Os agentes e a skill ficam nos arquivos `.claude/agents/executor.md`, `.claude/agents/revisor.md` e
+`.claude/skills/verificar/SKILL.md`. Os blocos abaixo têm o mesmo conteúdo desses arquivos; ao alterar um deles,
+altere também o bloco correspondente.
 
 ### `.claude/agents/executor.md`
 
