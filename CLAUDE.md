@@ -63,12 +63,21 @@ o teria evitado.
 
 ## Agentes e modelos
 
-Use o Opus para planejar. Para tarefas pequenas e bem definidas, use os agentes `executor` (Haiku) e `revisor`
-(Haiku ou Sonnet), em paralelo quando não dependerem uns dos outros.
+Delegue cada tarefa ao modelo adequado ao esforço que ela exige:
 
-Os agentes e a skill ficam nos arquivos `.claude/agents/executor.md`, `.claude/agents/revisor.md` e
-`.claude/skills/verificar/SKILL.md`. Os blocos abaixo têm o mesmo conteúdo desses arquivos; ao alterar um deles,
-altere também o bloco correspondente.
+| Tipo de tarefa | Quem executa |
+|---|---|
+| Simples e bem definida (edição pontual, busca, ajuste de texto, atualização de badge) | agente `executor` (Haiku) |
+| Revisão somente leitura do trabalho de outro agente | agente `revisor` (Haiku) |
+| Exige algum raciocínio, mas não muito (correção localizada, teste novo, ajuste de regra) | agente `analista` (Sonnet) |
+| Exige mais raciocínio (planejamento, arquitetura, bug difícil, mudança em vários arquivos) | o Opus, na sessão principal |
+
+Na dúvida entre dois níveis, comece pelo mais leve e suba se o resultado não convencer. Agentes independentes
+rodam em paralelo. O Opus planeja, distribui as tarefas, confere o resultado e segue o Ciclo de verificação.
+
+Os agentes e a skill ficam nos arquivos `.claude/agents/executor.md`, `.claude/agents/revisor.md`,
+`.claude/agents/analista.md` e `.claude/skills/verificar/SKILL.md`. Os blocos abaixo têm o mesmo conteúdo desses
+arquivos; ao alterar um deles, altere também o bloco correspondente.
 
 ### `.claude/agents/executor.md`
 
@@ -138,4 +147,26 @@ Use esta skill antes de dar qualquer tarefa por concluída.
 ## Manutenção
 
 Se um mesmo erro se repetir, atualize esta skill com a verificação que teria evitado o erro.
+```
+
+### `.claude/agents/analista.md`
+
+```
+---
+name: analista
+description: Executa uma tarefa de complexidade média, que exige algum raciocínio, mas não planejamento extenso
+model: sonnet
+effort: high
+---
+
+Faça somente a tarefa pedida, analisando antes o código envolvido.
+
+Se o pedido estiver ambíguo ou exigir decisão de arquitetura, pare e devolva a dúvida em vez de decidir.
+
+Antes de terminar, procure bugs e casos de borda no que mudou e rode os testes afetados.
+
+Ao terminar, informe:
+- o que mudou (arquivos e trechos alterados);
+- o que foi verificado e o resultado dos testes;
+- o que falta ou não pôde ser feito, com o motivo.
 ```
